@@ -14,16 +14,25 @@ https://raw.githubusercontent.com/13370463558/fkads/master/fkads.dat
 
 ## 使用
 
-1. 将 `fkads.dat` 放到 V2Ray / Xray 的资源目录（与 `geosite.dat` 同目录，例如 Linux 的 `/usr/local/share/v2ray/`、v2rayN 的 `bin` 目录）。
-2. 在路由规则的 `domain` 中使用 `ext:fkads.dat:fkads`：
+### v2rayNG（Android）
 
-```json
-{
-  "type": "field",
-  "domain": ["ext:fkads.dat:fkads"],
-  "outboundTag": "block"
-}
-```
+v2rayNG 不会直接读取手机存储中的文件，需要先导入到应用的资源目录：
+
+1. 打开 v2rayNG → 左上角菜单 → **设置** → **资源文件**
+2. 点击右上角 **+** → **添加资源**：
+   - **添加文件**：选择下载好的 `fkads.dat`
+   - 或 **添加 URL**：备注填 `fkads.dat`，URL 填上面的下载链接
+3. 在 **路由设置** 中添加规则，白名单必须放在所有拦截规则（包括 `geosite:category-ads-all`）之前：
+
+| 顺序 | 域名 | 出站 |
+| :---- | :---- | :---- |
+| 1 | `ext:fkads.dat:fkads-whitelist` | direct |
+| 2 | `ext:fkads.dat:fkads` | block |
+
+### V2Ray / Xray 桌面或服务端
+
+1. 将 `fkads.dat` 放到资源目录（与 `geosite.dat` 同目录，例如 Linux 的 `/usr/local/share/v2ray/`、v2rayN 的 `bin` 目录）。
+2. 在路由规则的 `domain` 中使用 `ext:fkads.dat:fkads`。
 
 `fkads.dat` 是独立文件，不会影响官方 `geosite.dat`，内含两个分类（dat 内代码均为大写，Xray 会转大写查找，V2Ray 大小写不敏感），条目均为 `domain:` 类型（匹配域名本身及其子域名）：
 
