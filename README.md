@@ -8,6 +8,10 @@
 
 [fkads.dat](https://raw.githubusercontent.com/13370463558/fkads/master/fkads.dat)
 
+```text
+https://raw.githubusercontent.com/13370463558/fkads/master/fkads.dat
+```
+
 ## 使用
 
 1. 将 `fkads.dat` 放到 V2Ray / Xray 的资源目录（与 `geosite.dat` 同目录，例如 Linux 的 `/usr/local/share/v2ray/`、v2rayN 的 `bin` 目录）。
