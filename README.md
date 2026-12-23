@@ -21,7 +21,19 @@
 }
 ```
 
-`fkads.dat` 是独立文件，不会影响官方 `geosite.dat`；文件内只有 `fkads` 一个分类（dat 内代码为 `FKADS`，Xray 会转大写查找，V2Ray 大小写不敏感），条目均为 `domain:` 类型（匹配域名本身及其子域名）。
+`fkads.dat` 是独立文件，不会影响官方 `geosite.dat`，内含两个分类（dat 内代码均为大写，Xray 会转大写查找，V2Ray 大小写不敏感），条目均为 `domain:` 类型（匹配域名本身及其子域名）：
+
+- `fkads`：广告域名（来自 `ad-domain.txt`）
+- `fkads-whitelist`：白名单域名（来自 `allow.txt` 中 `@@||domain^` 条目）
+
+白名单需要放在广告拦截规则之前才会生效：
+
+```json
+"rules": [
+  {"type": "field", "domain": ["ext:fkads.dat:fkads-whitelist"], "outboundTag": "direct"},
+  {"type": "field", "domain": ["ext:fkads.dat:fkads"], "outboundTag": "block"}
+]
+```
 
 ## 说明
 

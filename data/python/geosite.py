@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build fkads.dat (V2Ray / Xray geosite format) from generated ad-domain.txt."""
+"""Build fkads.dat (V2Ray / Xray geosite format) from generated domain lists."""
 
 import ipaddress
 import re
@@ -7,10 +7,13 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[2]
 SOURCE = BASE / "data" / "rules" / "ad-domain.txt"
+ALLOW_SOURCE = BASE / "data" / "rules" / "allow.txt"
 OUTPUT = BASE / "fkads.dat"
 CATEGORY = "FKADS"
+WHITELIST_CATEGORY = "FKADS-WHITELIST"
 
 LABEL_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
+ALLOW_RE = re.compile(r"@@\|\|([A-Za-z0-9.-]+)\^")
 
 
 def normalize(line):
@@ -36,13 +39,7 @@ def normalize(line):
     return line
 
 
-def collect_domains(text):
-    domains = set()
-    for raw in text.splitlines():
-        domain = normalize(raw)
-        if domain:
-            domains.add(domain)
-
+def remove_redundant(domains):
     # RootDomain matches the domain and all subdomains, so drop redundant subdomains.
     result = []
     for domain in sorted(domains):
@@ -51,6 +48,27 @@ def collect_domains(text):
             continue
         result.append(domain)
     return result
+
+
+def collect_domains(text):
+    domains = set()
+    for raw in text.splitlines():
+        domain = normalize(raw)
+        if domain:
+            domains.add(domain)
+    return remove_redundant(domains)
+
+
+def collect_whitelist(text):
+    domains = set()
+    for line in text.splitlines():
+        match = ALLOW_RE.search(line)
+        if not match:
+            continue
+        domain = normalize(match.group(1))
+        if domain:
+            domains.add(domain)
+    return remove_redundant(domains)
 
 
 def varint(value):
@@ -73,24 +91,37 @@ def field_bytes(number, value):
     return varint((number << 3) | 2) + varint(len(value)) + value
 
 
-def build_dat(domains):
-    # GeoSiteList{ entry: GeoSite{ code: "FKADS", domain: [Domain{ type: RootDomain(2), value }] } }
-    # Xray uppercases the requested code before lookup, so the code must be stored in uppercase.
-    site = bytearray(field_bytes(1, CATEGORY.encode("ascii")))
+def build_site(category, domains):
+    # GeoSite{ code: category, domain: [Domain{ type: RootDomain(2), value }] }
+    # Xray uppercases the requested code before lookup, so codes are stored in uppercase.
+    site = bytearray(field_bytes(1, category.encode("ascii")))
     for domain in domains:
         domain_msg = field_varint(1, 2) + field_bytes(2, domain.encode("ascii"))
         site += field_bytes(2, domain_msg)
-    return field_bytes(1, bytes(site))
+    return bytes(site)
+
+
+def build_dat(sites):
+    # GeoSiteList{ entry: [...] }
+    return b"".join(field_bytes(1, site) for site in sites)
 
 
 def main():
-    text = SOURCE.read_text(encoding="utf-8", errors="ignore")
-    domains = collect_domains(text)
-    if not domains:
+    block_domains = collect_domains(SOURCE.read_text(encoding="utf-8", errors="ignore"))
+    whitelist_domains = collect_whitelist(ALLOW_SOURCE.read_text(encoding="utf-8", errors="ignore"))
+    if not block_domains:
         raise SystemExit("No domains collected")
-    data = build_dat(domains)
+    data = build_dat(
+        [
+            build_site(CATEGORY, block_domains),
+            build_site(WHITELIST_CATEGORY, whitelist_domains),
+        ]
+    )
     OUTPUT.write_bytes(data)
-    print(f"Wrote {OUTPUT.name}: {len(domains)} domains, {len(data)} bytes")
+    print(
+        f"Wrote {OUTPUT.name}: {len(block_domains)} block domains, "
+        f"{len(whitelist_domains)} whitelist domains, {len(data)} bytes"
+    )
 
 
 if __name__ == "__main__":
