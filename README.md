@@ -1,6 +1,8 @@
 # fkads
 
-基于 [GOODBYEADS](https://github.com/8680/GOODBYEADS) 的广告域名列表生成的 V2Ray / Xray `geosite` 规则文件，分类名为 `fkads`，每 12 小时自动更新。
+基于 [GOODBYEADS](https://github.com/8680/GOODBYEADS) 的去广告规则生成的 V2Ray / Xray `geosite` 规则文件，分类名为 `fkads`，每 12 小时自动更新。
+
+本仓库复用 GOODBYEADS 的域名生产流程：每次运行都从上游规则源重新下载、合并、提取域名，再生成 `fkads.dat`，不依赖 GOODBYEADS 仓库中已提交的旧 txt。
 
 ## 下载
 
@@ -23,6 +25,6 @@
 
 ## 说明
 
-- 域名来源：[8680/GOODBYEADS](https://github.com/8680/GOODBYEADS) 的 `data/rules/ad-domain.txt`
-- 构建时会清洗无效条目、去重，并移除被父域覆盖的冗余子域
-- 构建脚本：`build.py`；自动更新工作流：`.github/workflows/update.yml`
+- 上游规则源、合并与域名提取脚本来自 [8680/GOODBYEADS](https://github.com/8680/GOODBYEADS)（MIT License），见 `data/python/` 与 `data/mod/`
+- 生成流程：`dl.py` 下载上游规则 → `merge.py` 合并去重 → `filter-dns.py` 提取 DNS 规则 → `domain_list.py` 提取域名 → `geosite.py` 清洗并编码为 geosite dat
+- 自动更新工作流：`.github/workflows/update.yml`

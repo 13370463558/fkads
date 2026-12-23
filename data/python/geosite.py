@@ -1,22 +1,16 @@
 #!/usr/bin/env python3
-"""Build fkads.dat (V2Ray / Xray geosite format) from GOODBYEADS ad-domain.txt."""
+"""Build fkads.dat (V2Ray / Xray geosite format) from generated ad-domain.txt."""
 
 import ipaddress
 import re
-import urllib.request
 from pathlib import Path
 
-SOURCE_URL = "https://raw.githubusercontent.com/8680/GOODBYEADS/master/data/rules/ad-domain.txt"
-OUTPUT = Path(__file__).resolve().parent / "fkads.dat"
+BASE = Path(__file__).resolve().parents[2]
+SOURCE = BASE / "data" / "rules" / "ad-domain.txt"
+OUTPUT = BASE / "fkads.dat"
 CATEGORY = "FKADS"
 
 LABEL_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
-
-
-def fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "fkads-build/1.0"})
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        return resp.read().decode("utf-8", errors="ignore")
 
 
 def normalize(line):
@@ -90,7 +84,7 @@ def build_dat(domains):
 
 
 def main():
-    text = fetch(SOURCE_URL)
+    text = SOURCE.read_text(encoding="utf-8", errors="ignore")
     domains = collect_domains(text)
     if not domains:
         raise SystemExit("No domains collected")

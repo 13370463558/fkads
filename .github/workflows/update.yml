@@ -14,8 +14,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build fkads.dat
-        run: python3 build.py
+      - name: Download Rules
+        continue-on-error: true
+        run: python3 ./data/python/dl.py
+
+      - name: Merge Rules
+        run: python3 ./data/python/merge.py
+
+      - name: Generate DNS Rules
+        run: python3 ./data/python/filter-dns.py
+
+      - name: Generate Domain List
+        run: python3 ./data/python/domain_list.py
+
+      - name: Generate fkads.dat
+        run: python3 ./data/python/geosite.py
 
       - name: Commit and push
         run: |
