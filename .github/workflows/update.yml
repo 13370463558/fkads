@@ -1,0 +1,30 @@
+name: Update fkads.dat
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */12 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build fkads.dat
+        run: python3 build.py
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fkads.dat
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Update fkads.dat ($(TZ=UTC-8 date +'%Y-%m-%d %H:%M:%S') 北京时间)"
+            git push
+          fi
